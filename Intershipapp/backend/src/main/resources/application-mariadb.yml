@@ -1,0 +1,39 @@
+spring:
+  datasource:
+    url: jdbc:mariadb://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:internshipflow}?useGssapiAuth=false&useSSL=false&allowPublicKeyRetrieval=true&trustServerCertificate=true&disableSslHostnameVerification=true&allowMultiQueries=true&createDatabaseIfNotExist=true
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: org.mariadb.jdbc.Driver
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8082/realms/internshipflow/protocol/openid-connect/certs}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MariaDBDialect
+
+security:
+  enabled: ${SECURITY_ENABLED:true}
+
+camunda:
+  bpm:
+    database:
+      type: mysql
+      schema-update: true
+
+app:
+  ai:
+    enabled: ${AI_ENABLED:true}
+    url: ${AI_URL:http://localhost:8090}
+  documents:
+    storage-path: ${DOCUMENTS_STORAGE_PATH:./generated/documents}
+    alfresco:
+      enabled: ${ALFRESCO_ENABLED:true}
+      url: ${ALFRESCO_URL:http://localhost:8083}
+      username: ${ALFRESCO_USERNAME:admin}
+      password: ${ALFRESCO_PASSWORD:admin}
+      base-folder: ${ALFRESCO_BASE_FOLDER:InternshipFlow}

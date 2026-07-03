@@ -1,0 +1,193 @@
+services:
+  # Base de données MariaDB
+  mariadb:
+    image: mariadb:11
+    container_name: internshipflow-mariadb
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${DB_NAME:-internshipflow}
+      MYSQL_USER: ${DB_USER:-internshipflow}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-internshipflow}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./docker/mariadb-init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    networks:
+      - internshipflow-network
+    healthcheck:
+      test: ["CMD", "mariadb-admin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-root}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Keycloak - Authentification
+  keycloak:
+    image: quay.io/keycloak/keycloak:23.0
+    container_name: internshipflow-keycloak
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_DB: mariadb
+      KC_DB_URL: jdbc:mariadb://mariadb:3306/keycloak
+      KC_DB_USERNAME: ${DB_USER}
+      KC_DB_PASSWORD: ${DB_PASSWORD}
+      KC_HOSTNAME_STRICT: false
+      KC_HTTP_ENABLED: true
+    command: start-dev --import-realm
+    ports:
+      - "8082:8080"
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+    networks:
+      - internshipflow-network
+
+  camunda:
+    image: camunda/camunda-bpm-platform:7.20.0
+    container_name: internshipflow-camunda
+    profiles:
+      - extended
+    ports:
+      - "8081:8080"
+    networks:
+      - internshipflow-network
+
+  ai-model:
+    build:
+      context: ./ai-service
+    container_name: internshipflow-ai-model
+    ports:
+      - "8090:8090"
+    networks:
+      - internshipflow-network
+
+  backend:
+    build:
+      context: ./backend
+    container_name: internshipflow-backend
+    environment:
+      SPRING_PROFILES_ACTIVE: mariadb
+      DB_HOST: mariadb
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-internshipflow}
+      DB_USER: ${DB_USER:-internshipflow}
+      DB_PASSWORD: ${DB_PASSWORD:-internshipflow}
+      SECURITY_ENABLED: "true"
+      AI_ENABLED: "true"
+      AI_URL: http://ai-model:8090
+      ALFRESCO_ENABLED: "false"
+      ALFRESCO_URL: http://alfresco:8080
+      ALFRESCO_USERNAME: admin
+      ALFRESCO_PASSWORD: admin
+      KEYCLOAK_JWK_SET_URI: http://host.docker.internal:8082/realms/internshipflow/protocol/openid-connect/certs
+      CORS_ALLOWED_ORIGINS: http://localhost:4200,http://127.0.0.1:4200
+      SERVER_PORT: 8080
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8085:8080"
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      ai-model:
+        condition: service_started
+      keycloak:
+        condition: service_started
+    networks:
+      - internshipflow-network
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: internshipflow-frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      backend:
+        condition: service_started
+    networks:
+      - internshipflow-network
+
+  alfresco:
+    image: alfresco/alfresco-content-repository-community:23.1.0
+    container_name: internshipflow-alfresco
+    profiles:
+      - extended
+    environment:
+      JAVA_OPTS: >
+        -Ddb.driver=org.mariadb.jdbc.Driver
+        -Ddb.username=${DB_USER}
+        -Ddb.password=${DB_PASSWORD}
+        -Ddb.url=jdbc:mariadb://mariadb:3306/alfresco
+        -Dsolr.host=solr6
+        -Dsolr.port=8983
+        -Dsolr.secureComms=secret
+        -Dsolr.sharedSecret=secret
+        -Dindex.subsystem.name=solr6
+        -Dalfresco.host=localhost
+        -Dalfresco.port=8083
+    ports:
+      - "8083:8080"
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    volumes:
+      - alfresco_data:/usr/local/tomcat/alf_data
+    networks:
+      - internshipflow-network
+
+  # Solr6 pour Alfresco
+  solr6:
+    image: alfresco/alfresco-search-services:2.0.8
+    container_name: internshipflow-solr
+    profiles:
+      - extended
+    environment:
+      SOLR_ALFRESCO_HOST: alfresco
+      SOLR_ALFRESCO_PORT: 8080
+      SOLR_SOLR_HOST: solr6
+      SOLR_SOLR_PORT: 8983
+      SOLR_CREATE_ALFRESCO_DEFAULTS: alfresco,archive
+      ALFRESCO_SECURE_COMMS: secret
+      JAVA_TOOL_OPTIONS: -Dalfresco.secureComms.secret=secret
+    ports:
+      - "8984:8983"
+    volumes:
+      - solr_data:/opt/alfresco-search-services/data
+    networks:
+      - internshipflow-network
+
+  # SonarQube - Qualité du code
+  # sonarqube:
+  #   image: sonarqube:10.3-community
+  #   container_name: internshipflow-sonarqube
+  #   environment:
+  #     SONAR_JDBC_URL: jdbc:mariadb://mariadb:3306/sonarqube?useUnicode=true&characterEncoding=utf8
+  #     SONAR_JDBC_USERNAME: ${DB_USER}
+  #     SONAR_JDBC_PASSWORD: ${DB_PASSWORD}
+  #   ports:
+  #     - "9000:9000"
+  #   depends_on:
+  #     mariadb:
+  #       condition: service_healthy
+  #   volumes:
+  #     - sonarqube_data:/opt/sonarqube/data
+  #     - sonarqube_extensions:/opt/sonarqube/extensions
+  #     - sonarqube_logs:/opt/sonarqube/logs
+  #   networks:
+  #     - internshipflow-network
+
+volumes:
+  mariadb_data:
+  alfresco_data:
+  solr_data:
+  sonarqube_data:
+  sonarqube_extensions:
+  sonarqube_logs:
+
+networks:
+  internshipflow-network:
+    driver: bridge

@@ -1,0 +1,57 @@
+name: Frontend CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install & Test
+        run: |
+          cd frontend
+          npm ci
+          npm test --if-present
+
+      - name: Build production
+        run: |
+          cd frontend
+          npm run build -- --configuration production
+
+      - name: SonarQube analysis (optional)
+        if: secrets.SONAR_LOGIN != ''
+        run: |
+          npm i -g sonar-scanner
+          sonar-scanner \
+            -Dsonar.host.url=${{ secrets.SONAR_HOST_URL }} \
+            -Dsonar.login=${{ secrets.SONAR_LOGIN }} \
+            -Dsonar.projectKey=internshipflow-frontend
+
+      - name: Build and push Docker image (requires `REGISTRY_FRONTEND` secret)
+        if: ${{ github.ref == 'refs/heads/main' && secrets.REGISTRY_FRONTEND != '' }}
+        uses: docker/build-push-action@v4
+        with:
+          context: frontend
+          file: frontend/Dockerfile
+          push: true
+          tags: ${{ secrets.REGISTRY_FRONTEND }}:latest
+
+# Notes:
+# - Configure `REGISTRY_FRONTEND` (ex: ghcr.io/<owner>/internshipflow-frontend)
+# - To push to GHCR, ensure `GITHUB_TOKEN` or `GHCR_TOKEN` has packages:write permission
+# - For Docker Hub, you can instead use DOCKERHUB_USERNAME/DOCKERHUB_PASSWORD and adjust the login step

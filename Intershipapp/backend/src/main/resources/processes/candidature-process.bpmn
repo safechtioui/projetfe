@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:camunda="http://camunda.org/schema/1.0/bpmn"
+                  id="Definitions_InternshipFlow"
+                  targetNamespace="http://internshipflow.bpmn">
+  <bpmn:process id="candidature-process" name="Candidature Review" isExecutable="true" camunda:historyTimeToLive="1">
+    <bpmn:startEvent id="StartEvent_1" name="Candidature deposee" />
+    <bpmn:userTask id="UserTask_Review" name="Revue RH" camunda:candidateGroups="RH">
+      <bpmn:documentation>Valider ou rejeter la candidature.</bpmn:documentation>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_Decision" name="Decision" />
+    <bpmn:userTask id="UserTask_CreateStage" name="Creer stage" camunda:candidateGroups="RH">
+      <bpmn:documentation>Creer un stage pour la candidature acceptee.</bpmn:documentation>
+    </bpmn:userTask>
+    <bpmn:endEvent id="EndEvent_Accepted" name="Acceptee" />
+    <bpmn:endEvent id="EndEvent_Rejected" name="Rejetee" />
+
+    <bpmn:sequenceFlow id="Flow_Start_Review" sourceRef="StartEvent_1" targetRef="UserTask_Review" />
+    <bpmn:sequenceFlow id="Flow_Review_Gateway" sourceRef="UserTask_Review" targetRef="Gateway_Decision" />
+    <bpmn:sequenceFlow id="Flow_Accepted" sourceRef="Gateway_Decision" targetRef="UserTask_CreateStage">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">${decision == 'ACCEPTEE'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Rejected" sourceRef="Gateway_Decision" targetRef="EndEvent_Rejected">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">${decision == 'REJETEE'}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_CreateStage_End" sourceRef="UserTask_CreateStage" targetRef="EndEvent_Accepted" />
+  </bpmn:process>
+</bpmn:definitions>
+

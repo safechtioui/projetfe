@@ -1,0 +1,60 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      MAVEN_OPTS: -Xmx2g
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Cache Maven
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: ${{ runner.os }}-maven-
+
+      - name: Build & Test
+        run: mvn -B -V -f backend clean verify
+
+      - name: SonarQube analysis (optional)
+        if: secrets.SONAR_LOGIN != ''
+        run: mvn -f backend sonar:sonar -Dsonar.host.url=${{ secrets.SONAR_HOST_URL }} -Dsonar.login=${{ secrets.SONAR_LOGIN }}
+
+      - name: Build and push Docker image (requires `REGISTRY_BACKEND` secret)
+        if: ${{ github.ref == 'refs/heads/main' && secrets.REGISTRY_BACKEND != '' }}
+        uses: docker/build-push-action@v4
+        with:
+          context: backend
+          file: backend/Dockerfile
+          push: true
+          tags: ${{ secrets.REGISTRY_BACKEND }}:latest
+
+      - name: Upload artifact (JAR)
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-jar
+          path: backend/target/*.jar
+
+# Notes:
+# - Configure `REGISTRY_BACKEND` (ex: ghcr.io/<owner>/internshipflow-backend)
+# - To push to GHCR, ensure `GITHUB_TOKEN` or `GHCR_TOKEN` has packages:write permission
+# - For Docker Hub, you can instead use DOCKERHUB_USERNAME/DOCKERHUB_PASSWORD and adjust the login step

@@ -1,0 +1,58 @@
+<div class="app-shell">
+  <header class="masthead">
+    <div class="brand-block">
+      <span class="brand-mark">IF</span>
+      <div>
+        <p class="eyebrow">Internship orchestration</p>
+        <strong class="brand">InternshipFlow</strong>
+      </div>
+    </div>
+
+    <div class="masthead-center">
+      <a
+        *ngFor="let link of navLinks"
+        [routerLink]="link.path"
+        class="nav-link"
+      >
+        {{ link.label }}
+      </a>
+    </div>
+
+    <div class="masthead-side">
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        <span>{{ role || 'Session active' }}</span>
+      </div>
+      <div class="user-pill" *ngIf="isAuthenticated">
+        <span class="user-email">{{ userEmail }}</span>
+        <button class="logout-btn" (click)="logout()">Deconnexion</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="shell-hero">
+    <div class="hero-copy">
+      <span class="eyebrow">Workspace</span>
+      <h1>Un cockpit plus net pour piloter stages, candidatures et attestations.</h1>
+      <p>
+        Interface repensee pour aller plus vite sur les vues cles, avec une
+        hierarchie visuelle plus forte et une navigation plus claire.
+      </p>
+    </div>
+    <div class="hero-panel">
+      <span class="panel-label">Mode actif</span>
+      <strong>{{ role || 'Connecte' }}</strong>
+      <small>Frontend redesign 2026</small>
+      <div class="panel-notes" *ngIf="notifications.length">
+        <div class="panel-note" *ngFor="let note of notifications">
+          <span class="note-type">{{ note.type }}</span>
+          <span class="note-message">{{ note.message }}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="page shell-page">
+    <router-outlet />
+  </main>
+</div>

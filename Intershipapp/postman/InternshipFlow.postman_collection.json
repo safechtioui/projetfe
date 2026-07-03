@@ -1,0 +1,649 @@
+{
+  "info": {
+    "_postman_id": "d6d0d3b6-9f52-4b91-ae7d-8a91b4f0a001",
+    "name": "InternshipFlow",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Collection Postman pour tester les endpoints principaux du projet InternshipFlow."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "candidatureId",
+      "value": "1"
+    },
+    {
+      "key": "stageId",
+      "value": "1"
+    },
+    {
+      "key": "documentId",
+      "value": "1"
+    },
+    {
+      "key": "attestationId",
+      "value": "1"
+    },
+    {
+      "key": "taskId",
+      "value": "task-id"
+    },
+    {
+      "key": "etudiantId",
+      "value": "1"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Etudiants",
+      "item": [
+        {
+          "name": "Creer mon profil",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Ben Ali\",\n  \"prenom\": \"Hazar\",\n  \"email\": \"hazar@example.com\",\n  \"telephone\": \"22123456\",\n  \"ecole\": \"ESPRIT\",\n  \"niveau\": \"M2\",\n  \"moyenne\": 15.8,\n  \"competences\": \"Java, Spring Boot, Angular, Docker\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/etudiants/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "etudiants",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mon profil",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/etudiants/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "etudiants",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lister etudiants",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/etudiants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "etudiants"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Etudiant par ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/etudiants/{{etudiantId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "etudiants",
+                "{{etudiantId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Candidatures",
+      "item": [
+        {
+          "name": "Creer candidature",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"etudiantEmail\": \"hazar@example.com\",\n  \"sujetPFE\": \"Portail RH intelligent\",\n  \"description\": \"Application de gestion intelligente des stages PFE avec scoring IA et workflow.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/candidatures",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidatures"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mes candidatures",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/candidatures/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidatures",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lister candidatures",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/candidatures",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidatures"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Candidature par ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/candidatures/{{candidatureId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidatures",
+                "{{candidatureId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Analyse IA candidature",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/candidatures/{{candidatureId}}/ai-analysis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidatures",
+                "{{candidatureId}}",
+                "ai-analysis"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mettre a jour statut",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/candidatures/{{candidatureId}}/statut?statut=ACCEPTEE&commentaireRH=Profil%20retenu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidatures",
+                "{{candidatureId}}",
+                "statut"
+              ],
+              "query": [
+                {
+                  "key": "statut",
+                  "value": "ACCEPTEE"
+                },
+                {
+                  "key": "commentaireRH",
+                  "value": "Profil retenu"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Documents",
+      "item": [
+        {
+          "name": "Lister documents d'une candidature",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/documents/candidatures/{{candidatureId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents",
+                "candidatures",
+                "{{candidatureId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Rechercher documents",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/documents/search?query=ESPRIT&type=CV&dateFrom=2026-03-01&dateTo=2026-03-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "ESPRIT"
+                },
+                {
+                  "key": "type",
+                  "value": "CV"
+                },
+                {
+                  "key": "dateFrom",
+                  "value": "2026-03-01"
+                },
+                {
+                  "key": "dateTo",
+                  "value": "2026-03-31"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Uploader document",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "type",
+                  "value": "CV",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/documents/candidatures/{{candidatureId}}/upload",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents",
+                "candidatures",
+                "{{candidatureId}}",
+                "upload"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Telecharger document",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/documents/{{documentId}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "documents",
+                "{{documentId}}",
+                "download"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stages",
+      "item": [
+        {
+          "name": "Creer stage depuis candidature",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateDebut\": \"2026-04-01\",\n  \"dateFin\": \"2026-07-31\",\n  \"sujet\": \"Portail RH intelligent\",\n  \"typeStage\": \"PFE\",\n  \"superviseurNom\": \"M. Directeur\",\n  \"superviseurEmail\": \"directeur@example.com\",\n  \"commentaires\": \"Stage valide par le service RH\",\n  \"statut\": \"EN_COURS\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stages/candidature/{{candidatureId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stages",
+                "candidature",
+                "{{candidatureId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lister stages",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/stages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stages"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Stage par ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/stages/{{stageId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stages",
+                "{{stageId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mettre a jour stage",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateDebut\": \"2026-04-01\",\n  \"dateFin\": \"2026-07-31\",\n  \"sujet\": \"Portail RH intelligent - mise a jour\",\n  \"typeStage\": \"PFE\",\n  \"superviseurNom\": \"M. Directeur\",\n  \"superviseurEmail\": \"directeur@example.com\",\n  \"commentaires\": \"Stage mis a jour\",\n  \"statut\": \"TERMINE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/stages/{{stageId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stages",
+                "{{stageId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Attestations",
+      "item": [
+        {
+          "name": "Generer attestation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stageId\": {{stageId}},\n  \"type\": \"STAGE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/attestations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "attestations"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lister attestations",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/attestations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "attestations"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Telecharger PDF attestation",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/attestations/{{attestationId}}/pdf",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "attestations",
+                "{{attestationId}}",
+                "pdf"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Workflow",
+      "item": [
+        {
+          "name": "Demarrer workflow candidature",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/workflows/candidatures/{{candidatureId}}/start",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workflows",
+                "candidatures",
+                "{{candidatureId}}",
+                "start"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lister taches d'une candidature",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/workflows/tasks?candidatureId={{candidatureId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workflows",
+                "tasks"
+              ],
+              "query": [
+                {
+                  "key": "candidatureId",
+                  "value": "{{candidatureId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lister toutes les taches",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/workflows/tasks/all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workflows",
+                "tasks",
+                "all"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Completer tache decision",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"ACCEPTEE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/workflows/tasks/{{taskId}}/complete",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workflows",
+                "tasks",
+                "{{taskId}}",
+                "complete"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Completer tache creation stage",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateDebut\": \"2026-04-01\",\n  \"dateFin\": \"2026-07-31\",\n  \"sujet\": \"Portail RH intelligent\",\n  \"typeStage\": \"PFE\",\n  \"superviseurNom\": \"M. Directeur\",\n  \"superviseurEmail\": \"directeur@example.com\",\n  \"commentaires\": \"Creation depuis workflow\",\n  \"statut\": \"EN_COURS\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/workflows/tasks/{{taskId}}/complete-stage",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "workflows",
+                "tasks",
+                "{{taskId}}",
+                "complete-stage"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "Mes notifications",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/notifications/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "notifications",
+                "me"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
